@@ -1,0 +1,20 @@
+FILES TO PUT IN YOUR EXISTING PROJECT FOLDER
+
+1. Replace the existing EL_Phase2_Dashboard.html with the supplied integrated version.
+2. Add app.py.
+3. Add requirements.txt.
+4. Add .env.example.
+5. Keep your existing EL_Phase2_Master_Table.csv exactly where it is (same folder as app.py).
+6. Create a file named .env in that same folder. Put your Gemini key after GEMINI_API_KEY=.
+   Do not share or upload the .env file.
+
+Run from your existing project folder in Terminal:
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+
+Then open http://127.0.0.1:5000 in your browser.
+Stop the server with Ctrl+C in Terminal.
+
+The dashboard HTML is integrated directly. No separate dashboard copy or integration script is needed.

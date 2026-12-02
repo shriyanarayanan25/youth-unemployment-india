@@ -481,4 +481,67 @@ html{background:var(--color-bg)}body{margin:0;padding:24px max(16px,env(safe-are
   });
 })();
 </script>
+
+<!-- AI policy recommendations integrated into the existing Youth Unemployment dashboard -->
+<style>
+#ai-policy-panel{max-width:1120px;margin:24px auto;background:var(--color-panel,#fff);color:var(--color-fg,#16181d);border:1px solid var(--color-border-line,#dfe2e8);border-radius:14px;padding:20px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+#ai-policy-panel h2{margin:0 0 6px;font-size:1.2rem}
+#ai-policy-panel p{color:var(--color-fg-muted,#5b6170);margin:0 0 12px}
+#ai-policy-panel .ai-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+#ai-policy-panel input{flex:1;min-width:220px;padding:9px;border:1px solid var(--color-border-line,#dfe2e8);border-radius:8px;background:var(--color-bg,#fff);color:inherit;font:inherit}
+#ai-policy-panel button{padding:9px 14px;border:0;border-radius:8px;background:var(--color-fg,#16181d);color:var(--color-bg,#fff);font:inherit;cursor:pointer}
+#ai-policy-panel button:disabled{opacity:.55;cursor:wait}
+#ai-policy-result{white-space:pre-wrap;line-height:1.65;margin-top:14px;padding:14px;border-radius:8px;background:var(--color-bg,#f7f8fa);overflow-wrap:anywhere}
+#ai-policy-status{font-size:.85rem;color:var(--color-fg-muted,#5b6170)}
+</style>
+<section id="ai-policy-panel" aria-labelledby="ai-policy-title">
+  <h2 id="ai-policy-title">AI-assisted policy recommendations</h2>
+  <p>Generate suggestions for the state currently selected in this dashboard. Recommendations use the project's master dataset and are advisory, not causal findings.</p>
+  <div class="ai-row">
+    <label for="ai-policy-question">Optional question</label>
+    <input id="ai-policy-question" type="text" maxlength="1000" placeholder="e.g. What should be prioritised for young women?">
+    <button id="ai-policy-generate" type="button">Generate recommendations</button>
+  </div>
+  <div id="ai-policy-status" role="status" aria-live="polite">Choose a state from the dashboard's State selector, then generate recommendations.</div>
+  <div id="ai-policy-result" hidden></div>
+</section>
+<script>
+(function () {
+  const button = document.getElementById('ai-policy-generate');
+  const status = document.getElementById('ai-policy-status');
+  const result = document.getElementById('ai-policy-result');
+  const question = document.getElementById('ai-policy-question');
+  const stateSelect = document.getElementById('stateSel');
+  if (!button || !stateSelect) return;
+
+  button.addEventListener('click', async function () {
+    const state = stateSelect.value;
+    if (!state) {
+      status.textContent = 'Please select a state in the dashboard first.';
+      return;
+    }
+    button.disabled = true;
+    result.hidden = true;
+    result.textContent = '';
+    status.textContent = 'Generating recommendations for ' + state + '…';
+    try {
+      const response = await fetch('/api/recommendations', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({state: state, question: question.value})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Request failed.');
+      result.textContent = data.recommendations;
+      result.hidden = false;
+      status.textContent = 'Generated for ' + data.state + ' using data through ' + data.data_year + '. Model: ' + data.model + '.';
+    } catch (error) {
+      status.textContent = error.message || 'Something went wrong.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+
 </body></html>
